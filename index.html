@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diciembre ha llegado ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Montserrat:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-door:#0c2a21;--bg-door-2:#174536;--door-red:#b01726;--door-red-dark:#6e0a13;
+  --door-frame:#ecd8b6;--door-frame-dark:#c2a678;--gold:#f0c467;--gold-light:#ffe6a6;
+  --dark-bg:#160608;--red-bright:#e0313f;--red-dark:#8f1d2c;--off-white:#fbf8f3;
+  --font-serif:'Playfair Display','Cormorant Garamond',serif;--font-sans:'Montserrat',sans-serif;
+  --shadow-sm:0 4px 10px rgba(0,0,0,.3);--shadow-md:0 10px 24px rgba(0,0,0,.45);--shadow-lg:0 25px 50px rgba(0,0,0,.6);
+  --focus-ring:0 0 0 3px var(--gold),0 0 0 6px rgba(240,196,103,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font-sans);overflow-x:hidden;background:var(--dark-bg);color:var(--off-white);-webkit-font-smoothing:antialiased}
+body.modal-open{overflow:hidden}
+.screen{display:none;min-height:100vh;animation:fadeIn .6s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+.toast-container{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:rgba(23,7,9,.95);color:var(--off-white);border:1px solid var(--gold);padding:12px 20px;border-radius:30px;font-size:.85rem;font-weight:600;box-shadow:var(--shadow-md);animation:toastIn .3s ease,toastOut .3s ease 2.5s forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateY(20px)}}
+.confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:1500;display:none}
+
+/* BOTÓN DE MÚSICA */
+.music-btn{position:fixed;right:18px;bottom:18px;z-index:1200;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:rgba(23,7,9,.9);color:var(--gold);font-size:1.25rem;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.5);transition:transform .15s,background .2s;-webkit-tap-highlight-color:transparent}
+.music-btn:hover{transform:scale(1.08);background:rgba(143,29,44,.95)}
+.music-btn.playing{border-color:#7dff9b;color:#7dff9b;box-shadow:0 0 16px rgba(125,255,155,.55),0 0 30px rgba(125,255,155,.3)}
+
+/* PUERTA */
+#door-screen{position:relative;background:radial-gradient(circle at 50% 18%,rgba(255,235,180,.12),transparent 45%),radial-gradient(circle at 50% 30%,var(--bg-door-2) 0%,var(--bg-door) 68%,#061711 100%);align-items:center;justify-content:center;overflow:hidden;padding:2rem 1rem}
+#door-screen::after{content:'';position:absolute;bottom:-40px;left:0;width:100%;height:160px;background:radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.16),transparent 70%);pointer-events:none}
+.lights-row{position:absolute;top:0;left:0;width:100%;display:flex;justify-content:space-around;padding:4px 8px;z-index:5;pointer-events:none}
+.light-bulb{width:14px;height:22px;border-radius:50% 50% 45% 45%;position:relative;animation:glow 1.8s infinite alternate;filter:saturate(1.2)}
+.light-bulb::before{content:'';position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:3px;height:7px;background:#2a2a2a}
+@keyframes glow{0%{filter:brightness(.75);box-shadow:0 0 5px currentColor}100%{filter:brightness(1.45);box-shadow:0 0 20px currentColor,0 0 34px currentColor}}
+.snow-container{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.snowflake{position:absolute;top:-20px;color:rgba(255,255,255,.75);font-size:.8rem;animation:fall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.5)}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.door-scene{position:relative;z-index:3;text-align:center;padding-top:2.2rem}
+.door-top-label{font-size:.72rem;letter-spacing:5px;color:var(--gold);font-weight:600;margin-bottom:.5rem;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.door-title{font-family:var(--font-serif);font-style:italic;font-weight:600;font-size:2.45rem;color:#f2f7f3;margin-bottom:1.8rem;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.door-frame{position:relative;width:300px;height:480px;margin:0 auto;transition:transform .3s ease;background:none;border:none;padding:0;display:block;border-radius:150px 150px 0 0;filter:drop-shadow(0 22px 28px rgba(0,0,0,.55))}
+.door-frame:hover{transform:scale(1.015)}
+.door-arch{position:absolute;inset:0 10px 18px 10px;border-radius:150px 150px 0 0;overflow:hidden;background:#1a0507;box-shadow:inset 0 0 40px rgba(0,0,0,.75);perspective:900px;display:block}
+.door-wood{width:100%;height:100%;background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 14%,transparent 86%,rgba(0,0,0,.25)),repeating-linear-gradient(90deg,#b31827 0px,#b31827 24px,#8d0f1b 25px,#b31827 26px);border-radius:140px 140px 0 0;position:relative;transition:transform 1s cubic-bezier(.4,0,.2,1);transform-origin:left center;box-shadow:inset 0 0 50px rgba(0,0,0,.4);display:block}
+.door-frame.open .door-wood{transform:rotateY(-118deg)}
+.wreath{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:140px;height:140px;z-index:3;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.wreath-ring{width:100%;height:100%;border-radius:50%;border:24px solid #1f6b38;background-image:radial-gradient(#c72c33 4px,transparent 4.5px),radial-gradient(#c72c33 3px,transparent 3.5px),radial-gradient(circle at 30% 25%,#2f8a4c,#145027);background-size:26px 26px,18px 18px,100% 100%;display:block;box-shadow:inset 0 0 12px rgba(0,0,0,.5)}
+.wreath-bow{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);font-size:2.3rem;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.door-plaque{position:absolute;top:192px;left:50%;transform:translateX(-50%);width:145px;padding:7px 10px;background:linear-gradient(135deg,#ffe9a8,#d7a63f 55%,#b98624);border-radius:8px;border:2px solid #7d5913;font-family:var(--font-serif);font-style:italic;font-size:1.12rem;color:#3d2905;box-shadow:0 5px 14px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.7);z-index:4}
+.door-panels{position:absolute;top:240px;left:50%;transform:translateX(-50%);width:74%;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.panel{height:70px;border:3px solid #7a0f17;border-radius:6px;background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(0,0,0,.22));box-shadow:inset 0 0 10px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.08)}
+.door-handle{position:absolute;right:17px;top:52%;width:20px;height:20px;background:radial-gradient(circle at 32% 30%,#fff8d6,#d7a63f 55%,#8f6a1c);border-radius:50%;box-shadow:0 3px 10px rgba(0,0,0,.65),0 0 12px rgba(240,196,103,.4);z-index:4}
+.door-handle::after{content:'';position:absolute;top:50%;left:-14px;width:16px;height:5px;border-radius:3px;background:linear-gradient(90deg,#8f6a1c,#d7a63f);transform:translateY(-50%)}
+.door-outer-frame{position:absolute;inset:-14px -4px 8px -4px;border-radius:164px 164px 0 0;border:16px solid var(--door-frame);border-left-color:#f5e6c8;border-right-color:#d5bd92;box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 10px rgba(0,0,0,.25);pointer-events:none;display:block}
+.door-step{position:absolute;bottom:0;left:-26px;width:calc(100% + 52px);height:22px;background:linear-gradient(180deg,#f5e6c8,var(--door-frame-dark));border-radius:7px;box-shadow:0 12px 24px rgba(0,0,0,.55);display:block}
+.door-hint{margin-top:1.8rem;font-family:var(--font-serif);font-style:italic;color:#c3d6cc;font-size:1rem;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+
+/* CALENDARIO */
+#calendar-screen{background-color:var(--dark-bg);background-image:radial-gradient(circle at 50% 15%,#3a1219 0%,#120507 85%),radial-gradient(rgba(240,196,103,.2) 1px,transparent 1px);background-size:100% 100%,24px 24px;justify-content:center;padding:2.5rem 1.5rem;color:var(--off-white)}
+.calendar-wrapper{width:100%;max-width:920px}
+.calendar-header{text-align:center;margin-bottom:1.6rem;position:relative}
+.header-actions{display:flex;justify-content:center;gap:10px;margin-top:.6rem;flex-wrap:wrap}
+.back-btn{background:transparent;border:1px solid rgba(240,196,103,.5);color:var(--gold);padding:.45rem 1rem;border-radius:20px;font-size:.78rem;transition:all .2s}
+.back-btn:hover{background:rgba(240,196,103,.15)}
+.back-btn.danger{border-color:rgba(224,49,63,.6);color:#ff8b95}
+.back-btn.danger:hover{background:rgba(224,49,63,.18)}
+.para-label{font-size:.68rem;letter-spacing:4px;color:var(--gold);font-weight:600}
+.calendar-header h2{font-family:var(--font-sans);font-size:3.4rem;font-weight:700;color:var(--off-white);margin:.1rem 0 .5rem;text-transform:uppercase}
+.dedication-text{font-size:.9rem;line-height:1.5;color:#e0d6cf}
+.signature{font-family:var(--font-serif);font-style:italic;font-size:1.25rem;color:var(--gold);margin-top:.4rem}
+.calendar-stage{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 18px 46px rgba(0,0,0,.65),0 0 0 2px rgba(240,196,103,.28)}
+.mosaic-reveal{position:absolute;inset:0;border-radius:16px;background-image:url("assets/images/mosaic.jpeg");background-size:cover;background-position:center;background-repeat:no-repeat;opacity:.92;z-index:0;filter:saturate(1) brightness(.92);transition:filter .8s ease,box-shadow .8s ease}
+.mosaic-reveal.complete{filter:saturate(1.12) brightness(1.04);box-shadow:inset 0 0 60px rgba(255,215,120,.55)}
+.mosaic-reveal::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.45));pointer-events:none}
+.calendar-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:10px;width:100%;aspect-ratio:1/1;padding:10px}
+.door{position:relative;border-radius:12px;background:rgba(255,255,255,.32);backdrop-filter:blur(5px);border:3px solid rgba(224,49,63,.9);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:all .35s ease;box-shadow:0 6px 16px rgba(0,0,0,.35);min-height:0;padding:0}
+.door .door-bg{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;font-size:2.5rem;transition:transform .35s ease,opacity .35s ease;background:rgba(20,8,10,.45)}
+.door:hover .door-bg{transform:scale(1.1)}
+.door .door-number{position:absolute;z-index:3;font-weight:700;font-size:1.1rem;background:rgba(255,255,255,.94);color:var(--red-dark);padding:2px 7px;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.25);line-height:1.1}
+.door.pos-tl .door-number{top:6px;left:6px}.door.pos-tr .door-number{top:6px;right:6px}
+.door.pos-bl .door-number{bottom:6px;left:6px}.door.pos-br .door-number{bottom:6px;right:6px}
+.door.pos-ml .door-number{top:50%;left:6px;transform:translateY(-50%)}.door.pos-mr .door-number{top:50%;right:6px;transform:translateY(-50%)}
+.door.pos-tc .door-number{top:6px;left:50%;transform:translateX(-50%)}.door.pos-bc .door-number{bottom:6px;left:50%;transform:translateX(-50%)}
+.door-1{grid-column:1/3;grid-row:1/3}.door-2{grid-column:3/4;grid-row:1/3}
+.door-3{grid-column:4/5;grid-row:1/2}.door-4{grid-column:5/6;grid-row:1/2}.door-5{grid-column:6/7;grid-row:1/2}
+.door-6{grid-column:4/6;grid-row:2/3}.door-7{grid-column:6/7;grid-row:2/3}
+.door-8{grid-column:1/2;grid-row:3/4}.door-9{grid-column:2/4;grid-row:3/4}
+.door-10{grid-column:4/5;grid-row:3/5}.door-11{grid-column:5/7;grid-row:3/4}
+.door-12{grid-column:1/2;grid-row:4/5}.door-13{grid-column:2/3;grid-row:4/5}.door-14{grid-column:3/4;grid-row:4/5}
+.door-15{grid-column:5/6;grid-row:4/5}.door-16{grid-column:6/7;grid-row:4/5}
+.door-17{grid-column:1/3;grid-row:5/6}.door-18{grid-column:3/4;grid-row:5/6}.door-19{grid-column:4/5;grid-row:5/6}
+.door-20{grid-column:5/6;grid-row:5/6}.door-21{grid-column:6/7;grid-row:5/6}
+.door-22{grid-column:1/2;grid-row:6/7}.door-23{grid-column:2/3;grid-row:6/7}.door-24{grid-column:3/7;grid-row:6/7}
+.door.border-red{border-color:#e0313f}.door.border-burgundy{border-color:#b01a2b}
+.door.border-cream{border-color:#f7efe0}.door.border-gold{border-color:var(--gold)}
+.door.door-24{border-color:var(--gold);box-shadow:0 0 26px rgba(240,196,103,.55)}
+.door.door-24 .door-number{background:var(--red-dark);color:var(--gold);font-size:1.45rem}
+.door.opened{background:rgba(255,255,255,.06);border-color:var(--gold);box-shadow:0 0 20px rgba(240,196,103,.55);backdrop-filter:blur(0px)}
+.door.opened .door-bg{opacity:0;transform:scale(.85)}
+.door.opened::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;font-size:1.8rem;font-weight:700;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.door.opened .door-number{background:var(--gold);color:#3d2905;z-index:5}
+.door:hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(0,0,0,.55)}
+
+/* MODAL Y RECOMPENSAS */
+.modal{position:fixed;inset:0;background:rgba(10,4,5,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.modal.active{display:flex}
+.modal-content{background:var(--off-white);color:#2c2623;padding:1.9rem 1.7rem;border-radius:18px;max-width:460px;width:100%;text-align:center;position:relative;border:3px solid var(--gold);box-shadow:var(--shadow-lg);max-height:92vh;overflow-y:auto}
+.close-btn{position:absolute;top:8px;right:14px;font-size:1.8rem;cursor:pointer;color:#777;z-index:10;background:none;border:none;line-height:1;width:34px;height:34px;border-radius:50%;transition:background .2s}
+.close-btn:hover{background:rgba(0,0,0,.08);color:#333}
+.modal-date{font-size:.68rem;letter-spacing:2px;color:var(--red-dark);font-weight:700;text-transform:uppercase}
+.modal-content h3{font-family:var(--font-serif);font-size:1.75rem;margin:.3rem 0 .5rem;color:#2c2623}
+.modal-text{font-size:.9rem;line-height:1.5;color:#4a433d;margin-bottom:.9rem}
+.btn-primary{background:linear-gradient(135deg,#9e2131,#7a111b);color:#fff;border:none;padding:.8rem 1.6rem;border-radius:10px;font-size:.88rem;font-weight:600;box-shadow:0 8px 18px rgba(143,29,44,.3);transition:transform .15s ease}
+.btn-primary:hover{transform:translateY(-2px)}
+.small-btn{background:var(--red-dark);color:#fff;border:none;padding:.55rem 1rem;border-radius:8px;font-weight:600;font-size:.82rem;margin:3px;transition:transform .15s ease}
+.small-btn:hover{transform:translateY(-1px)}
+
+/* JUEGOS */
+.game-wrap{background:url("assets/images/bg-snow.jpeg") center/cover no-repeat, linear-gradient(160deg,#c8e3f0,#8ab6c9);border-radius:14px;padding:16px;color:#1d3340;position:relative;overflow:hidden}
+.game-wrap::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.22);pointer-events:none}
+.game-wrap > *{position:relative;z-index:1}
+.game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+.game-pill{background:rgba(142,37,48,.92);color:#fff;border:2px solid #f3d990;padding:6px 12px;border-radius:14px;font-size:.78rem;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.game-title-banner{background:linear-gradient(180deg,#b42535,#7d111c);color:#fff;border:2px solid #f3d990;border-radius:12px;padding:8px 14px;font-family:var(--font-serif);font-size:1.15rem;box-shadow:0 5px 0 rgba(0,0,0,.3);text-align:center;margin-bottom:10px}
+.game-hud-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(180deg,#9e1c2c,#6e0d16);border:2px solid #f3d990;border-radius:14px;padding:8px 12px;color:#fff;font-weight:700;font-size:.8rem;box-shadow:0 5px 0 rgba(0,0,0,.3);margin-top:10px}
+.hud-stars{letter-spacing:2px;color:#ffd45e;text-shadow:0 0 6px rgba(255,212,94,.8)}
+.game-stage-panel{background:linear-gradient(180deg,#a9d6e8,#7fb3c9);border:3px solid #e9f6fc;border-radius:14px;padding:14px;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 0 24px rgba(255,255,255,.5)}
+.intro-list{text-align:left;background:rgba(255,255,255,.78);border:2px solid #8ab6c9;border-radius:12px;padding:.8rem 1rem .8rem 1.6rem;font-size:.84rem;line-height:1.55;color:#203a47;margin:.6rem 0;width:100%}
+.game-btn-main{background:linear-gradient(180deg,#e0313f,#9e1c2c);color:#fff;border:2px solid #f3d990;padding:.75rem 1.8rem;border-radius:14px;font-weight:700;font-size:.95rem;box-shadow:0 5px 0 #5e0b13;transition:transform .12s}
+.game-btn-main:active{transform:translateY(3px);box-shadow:0 2px 0 #5e0b13}
+
+.ice-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:320px}
+.ice-card{aspect-ratio:1/1;border-radius:14px;border:3px solid #d9f3ff;background:linear-gradient(145deg,#2a9ec2,#136b8a);box-shadow:0 6px 0 #0c4d63, inset 0 3px 12px rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;transition:transform .2s,filter .2s}
+.ice-card .face{opacity:0;transition:opacity .2s}
+.ice-card.flipped{background:linear-gradient(145deg,#fffdf8,#e8f4fa);box-shadow:0 4px 0 #8ab6c9}
+.ice-card.flipped .face{opacity:1}
+.ice-card.matched{background:linear-gradient(145deg,#e7fff3,#b7f0d4);border-color:#2e6f4e;box-shadow:0 0 14px rgba(46,111,78,.7)}
+.ice-card.matched .face{opacity:1}
+.ice-card.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.slide-grid{display:grid;grid-template-columns:repeat(3,68px);gap:6px;background:#5c8aa6;padding:8px;border-radius:14px;border:3px solid #d9f3ff;justify-content:center}
+.slide-tile{width:68px;height:68px;border-radius:10px;background:linear-gradient(145deg,#fff,#d8ecf7);border:2px solid #9cc3d6;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:#1d3340;cursor:pointer;box-shadow:0 4px 0 #7fa5b8}
+.slide-tile.empty{background:transparent;border:2px dashed rgba(255,255,255,.65);box-shadow:none;cursor:default}
+
+.maze-grid{display:grid;grid-template-columns:repeat(5,44px);gap:4px;background:#365b6e;padding:8px;border-radius:12px}
+.maze-cell{width:44px;height:44px;border-radius:8px;background:#eef8fc;display:flex;align-items:center;justify-content:center;font-size:1.2rem;cursor:pointer}
+.maze-cell.wall{background:#1d3340;cursor:default}
+.maze-cell.player{background:#ffd45e}
+.maze-cell.goal{background:#e0313f;color:#fff}
+
+.diff-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.diff-panel{background:#fdfbf8;border:2px solid #9cc3d6;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.diff-item{height:58px;border-radius:10px;background:#dceef8;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer}
+.diff-item.found{outline:3px solid #2e6f4e;background:#d7f7e3}
+
+.trivia-opts{display:flex;flex-direction:column;gap:8px;width:100%}
+.trivia-opt{padding:.7rem;border-radius:10px;border:2px solid #9cc3d6;background:#fff;font-weight:600;color:#1d3340;text-align:left}
+.trivia-opt.correct{background:#c9f7d9;border-color:#2e6f4e}
+.trivia-opt.wrong{background:#ffd6da;border-color:#b02a37;animation:shake .35s}
+
+.game-canvas{width:100%;max-width:400px;height:240px;border-radius:12px;border:3px solid #d9f3ff;background:radial-gradient(circle at 50% 20%,#dff2fb,#8ab6c9);display:block;cursor:pointer}
+.victory-stars{font-size:2.2rem;letter-spacing:6px;color:#e5b85c;text-shadow:0 2px 10px rgba(229,184,92,.6);margin:.4rem 0}
+
+/* REGALO CORREGIDO */
+.reward-stage{position:relative;min-height:190px;display:flex;align-items:center;justify-content:center;flex-direction:column;margin-bottom:.5rem}
+.gift-scene{position:relative;width:180px;height:165px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;perspective:700px}
+.gift-shadow{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);width:145px;height:22px;background:radial-gradient(ellipse,rgba(0,0,0,.35),transparent 70%);filter:blur(2px)}
+.gift-box-3d{position:relative;width:130px;height:105px;background:linear-gradient(145deg,#e23b4b 0%,#b31829 55%,#7f0d19 100%);border-radius:12px;box-shadow:inset 0 2px 4px rgba(255,255,255,.35),inset -8px -10px 18px rgba(0,0,0,.25),0 14px 20px rgba(0,0,0,.28);z-index:2}
+.gift-box-3d::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:100%;background:linear-gradient(90deg,#b98624,#ffe6a6 45%,#d7a63f 70%,#9c6e18);box-shadow:0 0 6px rgba(0,0,0,.25);z-index:1}
+.gift-lid-3d{position:absolute;top:42px;left:-8px;width:146px;height:34px;background:linear-gradient(145deg,#f14a59 0%,#c11d2d 60%,#8d0f1b 100%);border-radius:9px;box-shadow:inset 0 2px 3px rgba(255,255,255,.4),0 5px 10px rgba(0,0,0,.3);z-index:3;transform-origin:center bottom;transition:transform .75s cubic-bezier(.34,1.56,.64,1),opacity .5s}
+.gift-lid-3d::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:24px;height:100%;background:linear-gradient(90deg,#b98624,#ffe6a6 45%,#d7a63f 70%,#9c6e18)}
+.gift-bow-3d{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:96px;height:42px;z-index:4;transition:transform .75s ease,opacity .5s}
+.gift-bow-3d::before,.gift-bow-3d::after{content:'';position:absolute;top:2px;width:44px;height:36px;background:radial-gradient(circle at 35% 35%,#ffe6a6,#d7a63f 55%,#9c6e18);border-radius:60% 60% 40% 40%;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.gift-bow-3d::before{left:2px;transform:rotate(-18deg)}
+.gift-bow-3d::after{right:2px;transform:rotate(18deg)}
+.gift-knot{position:absolute;top:16px;left:50%;transform:translateX(-50%);width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff0bf,#d7a63f 60%,#8f6a1c);z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .75s ease,opacity .5s}
+.gift-glow{position:absolute;inset:-40px;background:radial-gradient(circle,rgba(255,236,160,.95) 0%,rgba(255,236,160,.35) 35%,transparent 68%);opacity:0;z-index:0;transition:opacity .55s;pointer-events:none}
+.gift-scene.opening .gift-lid-3d{transform:translateY(-110px) rotate(-22deg);opacity:0}
+.gift-scene.opening .gift-bow-3d,.gift-scene.opening .gift-knot{transform:translate(-50%,-125px) rotate(24deg);opacity:0}
+.gift-scene.opening .gift-glow{opacity:1}
+.gift-scene.opening{animation:giftShake .55s ease}
+@keyframes giftShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(7deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
+.reward-hint{margin-top:.9rem;font-size:.82rem;color:#7a6a5a;font-style:italic}
+
+.letter-card{background:linear-gradient(180deg,#fffdf8,#f7efe0);border:2px solid var(--gold);border-radius:12px;padding:1.4rem 1.3rem;text-align:left;line-height:1.7;font-size:.92rem;color:#3d2b1f;box-shadow:inset 0 0 30px rgba(240,196,103,.12),0 8px 20px rgba(0,0,0,.12);position:relative;margin:.6rem 0}
+.letter-card::before{content:'💌';position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:1.6rem}
+.letter-card h4{font-family:var(--font-serif);font-size:1.25rem;color:var(--red-dark);margin-bottom:.6rem;text-align:center}
+.letter-card .signature-line{margin-top:.9rem;text-align:right;font-family:var(--font-serif);font-style:italic;color:var(--red-dark)}
+.coupon-card{background:linear-gradient(135deg,#fff6dd,#fbe9c4);border:2px dashed var(--red-dark);border-radius:14px;padding:1.1rem 1.2rem;margin:.8rem 0;position:relative;box-shadow:0 8px 18px rgba(0,0,0,.12)}
+.coupon-card .coupon-emoji{font-size:2rem}
+.coupon-card h4{font-family:var(--font-serif);font-size:1.2rem;color:var(--red-dark);margin:.3rem 0}
+.coupon-card p{font-size:.86rem;color:#5a4a3a;line-height:1.4}
+.coupon-card .coupon-code{margin-top:.6rem;font-family:monospace;font-size:.78rem;letter-spacing:2px;color:#8f6a1c;background:rgba(240,196,103,.25);padding:4px 10px;border-radius:20px;display:inline-block}
+.reward-actions{display:flex;flex-direction:column;gap:8px;margin-top:1rem}
+.reward-actions .btn-primary{width:100%}
+@media(max-width:768px){.door-frame{width:230px;height:370px}.door-title{font-size:1.7rem}.calendar-header h2{font-size:2.4rem}}
+</style>
+</head>
+<body>
+
+<section id="door-screen" class="screen active">
+  <div class="lights-row" id="lights-row"></div>
+  <div class="snow-container" id="snow-container"></div>
+  <div class="door-scene">
+    <p class="door-top-label">DICIEMBRE HA LLEGADO</p>
+    <h1 class="door-title"><span id="door-recipient">Tu regalo</span> te espera dentro</h1>
+    <button class="door-frame" id="main-door" type="button">
+      <span class="door-arch">
+        <span class="door-wood">
+          <span class="wreath"><span class="wreath-ring"></span><span class="wreath-bow">🎀</span></span>
+          <span class="door-plaque"><span id="plaque-name">Beli</span></span>
+          <span class="door-panels"><span class="panel"></span><span class="panel"></span><span class="panel"></span><span class="panel"></span></span>
+          <span class="door-handle"></span>
+        </span>
+      </span>
+      <span class="door-outer-frame"></span>
+      <span class="door-step"></span>
+    </button>
+    <p class="door-hint">Toca para entrar ✨</p>
+  </div>
+</section>
+
+<section id="calendar-screen" class="screen">
+  <div class="calendar-wrapper">
+    <header class="calendar-header">
+      <span class="para-label">PARA</span>
+      <h2 id="calendar-recipient">Beli</h2>
+      <p class="dedication-text">Este diciembre te preparé 24 juegos y sorpresas para recordarte<br>todo lo que te quiero, de chica a chica 💖</p>
+      <p class="signature">Con todo mi cariño y amor, <span id="sender-name">Yo</span></p>
+      <div class="header-actions">
+        <button id="back-to-door" class="back-btn" type="button">← Volver a la puerta</button>
+        <button id="reset-progress" class="back-btn danger" type="button">Reiniciar progreso</button>
+      </div>
+    </header>
+    <div class="calendar-stage">
+      <div class="mosaic-reveal" id="mosaic-reveal"></div>
+      <main class="calendar-grid" id="calendar-grid"></main>
+    </div>
+  </div>
+</section>
+
+<div id="modal" class="modal" role="dialog" aria-modal="true" hidden>
+  <div class="modal-content" id="modal-content" tabindex="-1">
+    <button class="close-btn" id="close-modal" aria-label="Cerrar" type="button">&times;</button>
+    <div id="dynamic-body"></div>
+  </div>
+</div>
+
+<button id="music-toggle" class="music-btn" type="button" aria-label="Activar o silenciar música">🔇</button>
+<div id="toast-container" class="toast-container"></div>
+<canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+
+<script>
+const CONFIG = {
+  recipient: "Beli",
+  sender: "Beli",
+  storageKey: "adviento-beli-v3",
+  images: { mosaic: "assets/images/mosaic.jpeg" },
+  audio: {
+    ambiente: "assets/Audio/ambiente.mp3",
+    cancionDia16: "assets/Audio/cancion-dia16.mp3",
+    cancionFinal: "assets/Audio/cancion-final.mp3"
+  },
+  rewards: {
+    1:  { type: "letter", title: "Para mi vida", text: "Desde que llegaste, diciembre tiene otro color. Gracias por ser mi persona favorita en todos los meses del año. Te amo muchisimo Mon Amour. 💖" },
+    2:  { type: "coupon", emoji: "🫂", title: "Dulces para que endulcen tu dia( los que gustes)", desc: "Canjeable cuando quieras, sin fecha de caducidad.", code: "DULCE-10" },
+    3:  { type: "letter", title: "Pequeño recordatorio", text: "No sé si te lo digo lo suficiente: eres lo mejor que me ha pasado. Gracias por existir y por dejarte querer." },
+    4:  { type: "coupon", emoji: "🎬", title: "Elige película", desc: "Tú eliges la peli, yo pongo las chucherias. Sin quejas ni cambios de peli.", code: "PELI-1" },
+    5:  { type: "letter", title: "Para ti", text: "Cada día contigo es un regalito que no sabía que necesitaba. Me encanta tu risa y tu forma de quererme.Tambien me encanta tu carita bonita, toda perfecta" },
+    6:  { type: "coupon", emoji: "🥞", title: "Cena sorpresa", desc: "Yo invito y tú solo tienes que acompañarme y disfrutarlo.", code: "CENA-1" },
+    7:  { type: "letter", title: "Te admiro", text: "Me encanta cómo eres, cómo piensas y cómo haces que todo sea más fácil cuando estás cerca,Besito para tuuuu." },
+    8:  { type: "coupon", emoji: "💆", title: "Abrazo de 15 minutos", desc: "Tu te quedas quietita y yo me encargo del resto, tu sin objecion alguna.", code: "APAPACHO-15" },
+    9:  { type: "letter", title: "Gracias", text: "Gracias por acompañarme en este diciembre y en todos los días. Eres mi hogar y mi lugar favorito my love." },
+    10: { type: "coupon", emoji: "🍝", title: "Salidita a caminar", desc: "Pero bien cerca que luego me muero de tanto caminar, jejejejejejejejeje.", code: "SALIDITA-1" },
+    11: { type: "letter", title: "Lo que siento", text: "No hay día que me haga dudar de lo que siento por ti. Eres mi persona favorita." },
+    12: { type: "coupon", emoji: "🧺", title: "Tarde de picnic", desc: "Tú eliges el sitio (no tan lejos), yo llevo la comida(chucherias).", code: "PICNIC-1" },
+    13: { type: "letter", title: "Mi persona favorita", text: "De todas las casualidades del mundo, la mejor fue encontrarte. Te amo mi amor, Beli." },
+    14: { type: "coupon", emoji: "🎁", title: "Sorpresa a elegir", desc: "Pide lo que quieras y lo cumplo. Sin excusas, pero dentro de lo que puedo si.", code: "SORPRESA-1" },
+    15: { type: "letter", title: "Contigo", text: "Contigo todo es mejor, hasta los días grises. Gracias por quedarte a pesar de lo terrible que soy." },
+    16: { type: "coupon", emoji: "🎶", title: "Golpe gratis", desc: "Puedes pegarme pero poquito si, con amor💖.", code: "MORIDA-1" },
+    17: { type: "letter", title: "Mi hogar", text: "Eres mi lugar favorito en el mundo. Y mi persona segura en los dias buenos y malos." },
+    18: { type: "coupon", emoji: "🌅", title: "Ver el atardecer", desc: "Busquemos un buen sitio y disfrutemos sin prisa.", code: "ATARDECER-1" },
+    19: { type: "letter", title: "Te amo", text: "Te amo más de lo que sé explicar con palabras. Y más de lo que te imaginas." },
+    20: { type: "coupon", emoji: "🍨", title: "Helado sorpresa", desc: "Elige sabor y yo invito, de hielito como te gusta", code: "HELADO-1" },
+    21: { type: "letter", title: "Siempre tú", text: "Pase lo que pase, siempre serás tú. Mi niña, mi todo, mi vida,mi corazon de melon." },
+    22: { type: "coupon", emoji: "✈️", title: " Tu mi todo", desc: "Eres todo lo perfecto que este mundo me puede ofrecer, hoy y siempre te voy a aamar." },
+    23: { type: "letter", title: "Ya sera Navidad", text: "Queda poquito para el regalo final. Te amo muchísimo." },
+    24: { type: "gift", title: "¡Feliz Navidad, mi vida!", letter: "Mi amor: gracias por acompañarme en este diciembre y en todos los días del año. Eres mi persona favorita, mi risa y mi hogar. Ojalá este pequeño calendario te haya sacado una sonrisa. Te quiero infinito. 💖", coupons: [{ emoji: "💖", title: "Todo mi amor", desc: "Sin caducidad. Canjeable todos los días de nuestra vida.", code: "AMOR-INFINITO" }] }
+  }
+};
+
+/* ===== MÚSICA DE FONDO CORREGIDA ===== */
+const bgAudio = new Audio();
+bgAudio.src = CONFIG.audio.ambiente;
+bgAudio.loop = true;
+bgAudio.volume = 0.4;
+bgAudio.preload = "auto";
+
+let musicWanted = localStorage.getItem("adviento-music") !== "off";
+const musicBtn = document.getElementById("music-toggle");
+
+function updateMusicBtn(){
+  const playing = !bgAudio.paused && !bgAudio.ended;
+  musicBtn.textContent = playing ? "🔊" : "🔇";
+  musicBtn.classList.toggle("playing", playing);
+}
+
+function playMusicNow(){
+  musicWanted = true;
+  localStorage.setItem("adviento-music", "on");
+  const p = bgAudio.play();
+  if(p && p.then){
+    p.then(()=>updateMusicBtn()).catch(err=>{
+      console.warn("Música bloqueada:", err);
+      updateMusicBtn();
+    });
+  }
+}
+
+function pauseMusicNow(){
+  musicWanted = false;
+  localStorage.setItem("adviento-music", "off");
+  bgAudio.pause();
+  updateMusicBtn();
+}
+
+musicBtn.addEventListener("click", (e)=>{
+  e.stopPropagation();
+  if(bgAudio.paused) playMusicNow();
+  else pauseMusicNow();
+});
+
+function unlockAudioOnce(){
+  if(musicWanted && bgAudio.paused) playMusicNow();
+}
+document.addEventListener("pointerdown", unlockAudioOnce, { once: true });
+document.addEventListener("touchstart", unlockAudioOnce, { once: true });
+
+bgAudio.addEventListener("play", updateMusicBtn);
+bgAudio.addEventListener("pause", updateMusicBtn);
+bgAudio.addEventListener("error", ()=>{
+  console.warn("No se encontró la música en:", CONFIG.audio.ambiente);
+  musicBtn.textContent = "⚠️";
+  musicBtn.classList.remove("playing");
+});
+
+updateMusicBtn();
+
+const Store = {
+  load(){ try{ return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || { opened: [] }; }catch{ return { opened: [] }; } },
+  save(s){ try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(s)); }catch{} },
+  markOpened(d){ const s=this.load(); if(!s.opened.includes(d)){ s.opened.push(d); this.save(s);} },
+  isOpened(d){ return this.load().opened.includes(d); },
+  reset(){ try{ localStorage.removeItem(CONFIG.storageKey); }catch{} },
+  openedCount(){ return this.load().opened.length; }
+};
+
+let audioCtx = null;
+function tone(f, dur=.15, type='sine', vol=.12, delay=0){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(f, audioCtx.currentTime+delay);
+    g.gain.setValueAtTime(0, audioCtx.currentTime+delay);
+    g.gain.linearRampToValueAtTime(vol, audioCtx.currentTime+delay+.01);
+    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime+delay+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(audioCtx.currentTime+delay); o.stop(audioCtx.currentTime+delay+dur+.02);
+  }catch{}
+}
+const Sound = {
+  click(){ tone(520,.08,'sine',.08); },
+  success(){ tone(523.25,.12,'sine',.12,0); tone(659.25,.12,'sine',.12,.1); tone(783.99,.2,'sine',.12,.2); },
+  error(){ tone(196,.18,'sawtooth',.1,0); tone(146.83,.22,'sawtooth',.1,.12); },
+  victory(){ [523.25,659.25,783.99,1046.5].forEach((n,i)=>tone(n,.25,'triangle',.12,i*.12)); }
+};
+
+const $ = (s,c=document)=>c.querySelector(s);
+const $$ = (s,c=document)=>[...c.querySelectorAll(s)];
+const norm = s => (s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+
+function toast(msg){ const c=$("#toast-container"); const el=document.createElement("div"); el.className="toast"; el.textContent=msg; c.appendChild(el); setTimeout(()=>el.remove(),2900); }
+
+function launchConfetti(duration=2000){
+  const canvas=$("#confetti-canvas"),ctx=canvas.getContext("2d"),dpr=window.devicePixelRatio||1;
+  canvas.width=innerWidth*dpr; canvas.height=innerHeight*dpr; canvas.style.width=innerWidth+"px"; canvas.style.height=innerHeight+"px"; canvas.style.display="block"; ctx.scale(dpr,dpr);
+  const colors=["#f0c467","#e0313f","#ffe6a6","#8f1d2c","#fff","#2e6f4e"];
+  const pieces=Array.from({length:120},()=>({x:Math.random()*innerWidth,y:Math.random()*-innerHeight*.3,w:Math.random()*8+4,h:Math.random()*4+3,vx:Math.random()*2-1,vy:Math.random()*3+2,rot:Math.random()*Math.PI*2,vrot:Math.random()*.2-.1,color:colors[Math.floor(Math.random()*colors.length)]}));
+  const start=performance.now();
+  function frame(now){ const el=now-start; ctx.clearRect(0,0,innerWidth,innerHeight); pieces.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.rot+=p.vrot; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); }); if(el<duration) requestAnimationFrame(frame); else { ctx.clearRect(0,0,innerWidth,innerHeight); canvas.style.display="none"; } }
+  requestAnimationFrame(frame);
+}
+
+(function initLightsSnow(){
+  const row=$("#lights-row"), cols=["#ff4d4d","#ffd93d","#4dd2ff","#6bff6b","#ff9f43","#e056fd"];
+  for(let i=0;i<24;i++){ const b=document.createElement("div"); b.className="light-bulb"; const c=cols[i%cols.length]; b.style.background=c; b.style.color=c; b.style.animationDelay=(i*.15)+"s"; row.appendChild(b); }
+  const cont=$("#snow-container"), flakes=["❄","•","❅","✧"];
+  for(let i=0;i<35;i++){ const s=document.createElement("div"); s.className="snowflake"; s.textContent=flakes[i%flakes.length]; s.style.left=(Math.random()*100)+"vw"; s.style.fontSize=(Math.random()*10+8)+"px"; s.style.animationDuration=(Math.random()*6+5)+"s"; s.style.animationDelay=(Math.random()*5)+"s"; cont.appendChild(s); }
+})();
+
+const VISUALES = [
+  {emoji:"🐶",bg:"rgba(201,42,62,.75)"},{emoji:"🃏",bg:"rgba(46,111,78,.75)"},{emoji:"🎄",bg:"rgba(30,107,52,.75)"},{emoji:"🔍",bg:"rgba(74,124,155,.75)"},
+  {emoji:"❤️",bg:"rgba(143,29,44,.75)"},{emoji:"❄️",bg:"rgba(92,138,166,.75)"},{emoji:"🔠",bg:"rgba(111,78,55,.75)"},{emoji:"👀",bg:"rgba(158,28,44,.75)"},
+  {emoji:"🐥",bg:"rgba(199,154,46,.75)"},{emoji:"🎡",bg:"rgba(184,134,11,.75)"},{emoji:"❌",bg:"rgba(59,77,122,.75)"},{emoji:"🔢",bg:"rgba(47,93,80,.75)"},
+  {emoji:"🎅",bg:"rgba(217,43,58,.75)"},{emoji:"🎨",bg:"rgba(201,42,110,.75)"},{emoji:"🎈",bg:"rgba(74,124,155,.75)"},{emoji:"🎵",bg:"rgba(92,51,23,.75)"},
+  {emoji:"💎",bg:"rgba(43,92,122,.75)"},{emoji:"🧠",bg:"rgba(110,71,32,.75)"},{emoji:"🎁",bg:"rgba(158,107,74,.75)"},{emoji:"🎅",bg:"rgba(163,24,34,.75)"},
+  {emoji:"💬",bg:"rgba(122,143,166,.75)"},{emoji:"🔐",bg:"rgba(61,43,31,.75)"},{emoji:"⭐",bg:"rgba(184,134,11,.75)"},{emoji:"🎄",bg:"rgba(143,29,44,.75)"}
+];
+const POSICIONES=["pos-tl","pos-br","pos-tr","pos-bl","pos-tc","pos-bc","pos-ml","pos-mr","pos-tl","pos-br","pos-tr","pos-bl","pos-tc","pos-bc","pos-ml","pos-mr","pos-tl","pos-br","pos-tr","pos-bl","pos-tc","pos-bc","pos-ml","pos-br"];
+
+function buildCalendar(){
+  const grid=$("#calendar-grid"); grid.innerHTML="";
+  for(let i=1;i<=24;i++){
+    const door=document.createElement("button"); door.type="button";
+    const borde=i===24?"border-gold":["border-red","border-burgundy","border-cream","border-gold"][(i-1)%4];
+    door.className=`door door-${i} ${borde} ${POSICIONES[i-1]}`;
+    const v=VISUALES[i-1];
+    door.innerHTML=`<span class="door-bg" style="background:${v.bg}"><span>${v.emoji}</span></span><span class="door-number">${String(i).padStart(2,"0")}</span>`;
+    if(Store.isOpened(i)) door.classList.add("opened");
+    door.addEventListener("click",()=>{ Sound.click(); playMusicNow(); openDay(i); });
+    grid.appendChild(door);
+  }
+  updateMosaic();
+}
+
+function markOpened(day){ Store.markOpened(day); const d=$(`.door-${day}`); if(d) d.classList.add("opened"); updateMosaic(); }
+
+function updateMosaic(){
+  const reveal=$("#mosaic-reveal");
+  reveal.style.backgroundImage=`url("${CONFIG.images.mosaic}")`;
+  reveal.style.opacity="0.92";
+  if(Store.openedCount()>=24) reveal.classList.add("complete"); else reveal.classList.remove("complete");
+}
+
+function openModal(html){ const modal=$("#modal"); $("#dynamic-body").innerHTML=html; modal.hidden=false; modal.classList.add("active"); document.body.classList.add("modal-open"); }
+function closeModal(){ const modal=$("#modal"); modal.classList.remove("active"); modal.hidden=true; document.body.classList.remove("modal-open"); $("#dynamic-body").innerHTML=""; }
+$("#close-modal").addEventListener("click", closeModal);
+$("#modal").addEventListener("click", e=>{ if(e.target===$("#modal")) closeModal(); });
+
+function renderGameIntro(day, data, startFn){
+  openModal(`<span class="modal-date">Día ${String(day).padStart(2,"0")} • MINIJUEGO</span><div class="game-wrap"><div class="game-title-banner">${data.title}</div><div class="game-stage-panel"><p style="font-weight:700;margin-bottom:.4rem;">${data.goal}</p><ul class="intro-list">${data.rules.map(r=>`<li>${r}</li>`).join("")}</ul><button class="game-btn-main" id="start-game-btn" type="button">¡Jugar!</button></div></div>`);
+  $("#start-game-btn").addEventListener("click",()=>{ Sound.click(); startFn(); });
+}
+
+function renderGameHUD(day, title, hudHTML, stageHTML){
+  openModal(`<div class="game-wrap"><div class="game-top"><span class="game-pill">Día ${String(day).padStart(2,"0")}</span><button class="game-pill" id="quit-game-btn" type="button">Salir</button></div><div class="game-title-banner">${title}</div><div class="game-stage-panel" id="game-stage">${stageHTML}</div><div class="game-hud-bar">${hudHTML}</div></div>`);
+  $("#quit-game-btn").addEventListener("click",()=>closeModal());
+}
+
+function showVictory(day, title, msg, stars=3){
+  Sound.victory(); launchConfetti(1800);
+  openModal(`<span class="modal-date">Día ${String(day).padStart(2,"0")} • ¡VICTORIA!</span><h3>${title}</h3><div class="victory-stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><p class="modal-text">${msg}</p><button class="btn-primary" id="go-reward-btn" type="button">Recibir mi sorpresa 🎁</button>`);
+  $("#go-reward-btn").addEventListener("click",()=>openReward(day));
+}
+
+function showRetry(day, title, msg){
+  Sound.error();
+  openModal(`<span class="modal-date">Día ${String(day).padStart(2,"0")} • INTÉNTALO DE NUEVO</span><h3>${title}</h3><p class="modal-text">${msg}</p><button class="btn-primary" id="retry-day-btn" type="button">Reintentar 🔄</button>`);
+  $("#retry-day-btn").addEventListener("click",()=>{ closeModal(); GAME_FUNCS[day](); });
+}
+
+/* JUEGOS */
+function startDay1(){ renderGameIntro(1,{title:"Memoria de bloques de hielo 🧊",goal:"Encuentra las 4 parejas escondidas bajo el hielo.",rules:["Toca dos bloques para descubrirlos.","Si coinciden, se quedan destapados.","Completa las 4 parejas para ganar."]},()=>{ const icons=["🎁","🎁","⭐","⭐","🔔","🔔","❄️","❄️"].sort(()=>Math.random()-.5); let first=null,lock=false,matches=0,turns=0; renderGameHUD(1,"Memoria de hielo",`<span>Matches: <span class="hud-value" id="hud-m">0/4</span></span><span class="hud-stars" id="hud-stars">☆☆☆☆</span><span>Turns: <span class="hud-value" id="hud-t">0</span></span>`,`<div class="ice-grid" id="ice-grid"></div>`); const grid=$("#ice-grid"); icons.forEach(ic=>{ const c=document.createElement("div"); c.className="ice-card"; c.innerHTML=`<span class="face">${ic}</span>`; c.addEventListener("click",()=>{ if(lock||c.classList.contains("flipped")||c.classList.contains("matched")) return; c.classList.add("flipped"); Sound.click(); if(!first){first=c;return;} turns++; $("#hud-t").textContent=turns; if(first.textContent===c.textContent){ first.classList.add("matched"); c.classList.add("matched"); matches++; $("#hud-m").textContent=`${matches}/4`; $("#hud-stars").textContent="★".repeat(matches)+"☆".repeat(4-matches); Sound.success(); first=null; if(matches===4) setTimeout(()=>showVictory(1,"¡Memoria increíble!","Encontraste las 4 parejas.",3),400); } else { lock=true; Sound.error(); first.classList.add("shake"); c.classList.add("shake"); setTimeout(()=>{ first.classList.remove("flipped","shake"); c.classList.remove("flipped","shake"); first=null; lock=false; },650); } }); grid.appendChild(c); }); }); }
+
+function startDay2(){ renderGameIntro(2,{title:"Puzzle deslizante 3×3 🧩",goal:"Ordena las piezas del 1 al 8.",rules:["Toca una pieza junto al hueco.","Ordena del 1 al 8.","Cada movimiento cuenta."]},()=>{ let tiles=[1,2,3,4,5,6,7,8,""].sort(()=>Math.random()-.5),moves=0; renderGameHUD(2,"Puzzle deslizante",`<span>Movimientos: <span class="hud-value" id="hud-mv">0</span></span>`,`<div class="slide-grid" id="slide-grid"></div>`); const grid=$("#slide-grid"); function draw(){ grid.innerHTML=""; tiles.forEach((t,idx)=>{ const d=document.createElement("div"); d.className="slide-tile"+(t===""?" empty":""); d.textContent=t; d.addEventListener("click",()=>{ const e=tiles.indexOf(""); const r1=Math.floor(idx/3),c1=idx%3,r2=Math.floor(e/3),c2=e%3; if(Math.abs(r1-r2)+Math.abs(c1-c2)===1){ [tiles[idx],tiles[e]]=[tiles[e],tiles[idx]]; moves++; $("#hud-mv").textContent=moves; Sound.click(); draw(); if(tiles.slice(0,8).every((v,i)=>v===i+1)) setTimeout(()=>showVictory(2,"¡Puzzle resuelto!","Lo lograste en "+moves+" movimientos.",3),350); } }); grid.appendChild(d); }); } draw(); }); }
+
+function startDay3(){ renderGameIntro(3,{title:"Laberinto nevado ❄️",goal:"Lleva a Snoopy hasta el regalo.",rules:["Toca una casilla contigua iluminada.","No atravieses muros oscuros.","Llega al regalo rojo."]},()=>{ const mapa=[1,1,1,1,1,1,0,0,0,1,1,0,1,0,1,1,0,1,0,0,1,1,1,1,1]; let pos=7,steps=0; const goal=18; renderGameHUD(3,"Laberinto nevado",`<span>Pasos: <span class="hud-value" id="hud-st">0</span></span>`,`<div class="maze-grid" id="maze-grid"></div>`); const grid=$("#maze-grid"); function draw(){ grid.innerHTML=""; mapa.forEach((wall,idx)=>{ const c=document.createElement("div"); c.className="maze-cell"+(wall?" wall":""); if(idx===pos){c.classList.add("player");c.textContent="🐶";} if(idx===goal){c.classList.add("goal");c.textContent="🎁";} c.addEventListener("click",()=>{ if(wall) return; const r=Math.floor(pos/5),col=pos%5,nr=Math.floor(idx/5),nc=idx%5; if(Math.abs(r-nr)+Math.abs(col-nc)===1){ pos=idx; steps++; $("#hud-st").textContent=steps; Sound.click(); draw(); if(pos===goal) setTimeout(()=>showVictory(3,"¡Llegaste al regalo!","Snoopy encontró su regalo en "+steps+" pasos.",3),300); } }); grid.appendChild(c); }); } draw(); }); }
+
+function startDay4(){ renderGameIntro(4,{title:"Encuentra las diferencias 🔍",goal:"Descubre las 3 diferencias entre paneles.",rules:["Compara izquierda y derecha.","Toca el objeto distinto en el derecho.","Encuentra las 3."]},()=>{ const left=["🎄","⛄","🔔","🎁","⭐","❄️"], right=["🎄","⛄","🔔","🎁","⭐","✨"], diffs=[5,3,1]; let found=0; renderGameHUD(4,"Diferencias",`<span>Encontradas: <span class="hud-value" id="hud-f">0/3</span></span>`,`<div class="diff-row"><div class="diff-panel">${left.map(i=>`<div class="diff-item">${i}</div>`).join("")}</div><div class="diff-panel" id="diff-right">${right.map((i,idx)=>`<div class="diff-item" data-idx="${idx}">${i}</div>`).join("")}</div></div>`); $$("#diff-right .diff-item").forEach(el=>el.addEventListener("click",()=>{ const idx=Number(el.dataset.idx); if(el.classList.contains("found")) return; if(diffs.includes(idx)){ el.classList.add("found"); found++; $("#hud-f").textContent=`${found}/3`; Sound.success(); if(found>=3) setTimeout(()=>showVictory(4,"¡Ojo de águila!","Encontraste las 3 diferencias.",3),300); } else { Sound.error(); el.classList.add("shake"); setTimeout(()=>el.classList.remove("shake"),400); } })); }); }
+
+function startDay5(){ renderGameIntro(5,{title:"Trivia de amor ❤️",goal:"Responde 5 preguntas sobre tu y yo.",rules:["15 segundos por pregunta.","Cada acierto suma 100 pts.","Al final verás tu puntuación."]},()=>{ const qs=[{q:"¿Quién dijo 'te amo' primero?",opts:["Yo","Tú","Nadie se atreve"],a:0},{q:"¿Cuál es nuestro plan favorito?",opts:["Salir","Quedarnos y ver pelis","Solo dormir"],a:1},{q:"¿COLOR FAVORITO(mío)?",opts:["Rojo","Azul","Negro"],a:0},{q:"¿Cuánto te quiero?",opts:["Mucho","Bastante","Infinito"],a:2},{q:"¿Quién es tu persona favorita?",opts:["Yo","Snoopy","El gato"],a:0}]; let idx=0,score=0,timeLeft=15,timer=null; renderGameHUD(5,"Trivia de amor",`<span>Pregunta: <span class="hud-value" id="hud-q">1/5</span></span><span>Puntos: <span class="hud-value" id="hud-s">0</span></span><span>Tiempo: <span class="hud-value" id="hud-t">15</span>s</span>`,`<div id="trivia-area" style="width:100%"></div>`); function renderQ(){ clearInterval(timer); timeLeft=15; $("#hud-t").textContent=timeLeft; const q=qs[idx]; $("#hud-q").textContent=`${idx+1}/5`; $("#trivia-area").innerHTML=`<p style="font-weight:700;margin-bottom:.6rem;">${q.q}</p><div class="trivia-opts">${q.opts.map((o,i)=>`<button class="trivia-opt" data-i="${i}">${o}</button>`).join("")}</div>`; $$(".trivia-opt").forEach(b=>b.addEventListener("click",()=>{ const i=Number(b.dataset.i); if(i===q.a){ b.classList.add("correct"); score+=100; $("#hud-s").textContent=score; Sound.success(); } else { b.classList.add("wrong"); Sound.error(); } setTimeout(next,550); })); timer=setInterval(()=>{ timeLeft--; $("#hud-t").textContent=timeLeft; if(timeLeft<=0){ clearInterval(timer); Sound.error(); next(); } },1000); } function next(){ clearInterval(timer); idx++; if(idx>=qs.length){ if(score>=300) showVictory(5,"¡Trivia completada!",`Puntuación: ${score} pts.`,3); else showRetry(5,"Casi...",`Conseguiste ${score} pts. Necesitas 300 para abrir la sorpresa.`); } else renderQ(); } renderQ(); }); }
+
+/* DÍA 6 CORREGIDO */
+function startDay6(){
+  renderGameIntro(6,{
+    title:"Atrapa los copos de nieve ❄️",
+    goal:"Atrapa 6 copos antes de que caigan.",
+    rules:["Toca los copos en la zona.","Tienes 25 segundos.","Consigue 6."]
+  },()=>{
+    let caught = 0, timeLeft = 25, running = true;
+    renderGameHUD(6,"Atrapa copos",
+      `<span>Copos: <span class="hud-value" id="hud-c">0/6</span></span><span>Tiempo: <span class="hud-value" id="hud-t">25</span>s</span>`,
+      `<canvas class="game-canvas" id="flakes-canvas" width="400" height="240"></canvas>`
+    );
+    const canvas = $("#flakes-canvas"), ctx = canvas.getContext("2d"), flakes = [];
+    const spawn = setInterval(()=>{
+      if(!running) return;
+      flakes.push({
+        x: Math.random()*340 + 30,
+        y: -15,
+        r: 18,
+        vy: 1.4 + Math.random()*1.4
+      });
+    }, 380);
+
+    const timer = setInterval(()=>{
+      timeLeft--;
+      $("#hud-t").textContent = timeLeft;
+      if(timeLeft <= 0){
+        running = false;
+        clearInterval(timer); clearInterval(spawn);
+        if(caught < 6) showRetry(6,"¡Se acabó el tiempo!",`Atrapaste ${caught}/6 copos.`);
+      }
+    }, 1000);
+
+    canvas.addEventListener("pointerdown", e=>{
+      const r = canvas.getBoundingClientRect();
+      const x = (e.clientX - r.left) * (canvas.width / r.width);
+      const y = (e.clientY - r.top) * (canvas.height / r.height);
+      for(let i = flakes.length - 1; i >= 0; i--){
+        const f = flakes[i];
+        if(Math.hypot(f.x - x, f.y - y) <= f.r + 14){
+          flakes.splice(i, 1);
+          caught++;
+          $("#hud-c").textContent = `${caught}/6`;
+          Sound.success();
+          if(caught >= 6){
+            running = false;
+            clearInterval(timer); clearInterval(spawn);
+            showVictory(6,"¡Todos atrapados!","Atrapaste 6 copos de nieve.",3);
+          }
+          break;
+        }
+      }
+    });
+
+    function loop(){
+      if(!running) return;
+      ctx.clearRect(0, 0, 400, 240);
+      ctx.fillStyle = "rgba(255,255,255,.25)";
+      ctx.fillRect(0, 215, 400, 25);
+
+      flakes.forEach(f=>{
+        f.y += f.vy;
+        ctx.font = "30px serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.shadowColor = "#ffffff";
+        ctx.shadowBlur = 12;
+        ctx.fillText("❄️", f.x, f.y);
+      });
+      ctx.shadowBlur = 0;
+
+      for(let i = flakes.length - 1; i >= 0; i--){
+        if(flakes[i].y > 250) flakes.splice(i, 1);
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  });
+}
+
+function startDay7(){ renderGameIntro(7,{title:"Sopa de letras 🔠",goal:"Encuentra las palabras AMOR y BELI.",rules:["Toca las letras en orden.","Completa las dos palabras.","Cada acierto suma."]},()=>{ const target=["A","M","O","R","B","E","L","I"]; let pos=0; renderGameHUD(7,"Sopa de letras",`<span>Progreso: <span class="hud-value" id="hud-p">0/8</span></span>`,`<div id="sopa" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div>`); const wrap=$("#sopa"); ["A","M","O","R","B","E","L","I","S","N","O","W","X","Z"].sort(()=>Math.random()-.5).forEach(l=>{ const b=document.createElement("button"); b.className="trivia-opt"; b.style.width="44px"; b.style.textAlign="center"; b.textContent=l; b.addEventListener("click",()=>{ if(l===target[pos]){ b.classList.add("correct"); pos++; $("#hud-p").textContent=`${pos}/8`; Sound.success(); if(pos>=8) setTimeout(()=>showVictory(7,"¡Palabras encontradas!","Encontraste AMOR y BELI.",3),300); } else { b.classList.add("wrong"); Sound.error(); } }); wrap.appendChild(b); }); }); }
+
+function startDay8(){ renderGameIntro(8,{title:"Adivina la imagen 👀",goal:"Adivina el objeto navideño.",rules:["Mira la pista borrosa.","Elige la opción correcta.","Tienes 2 intentos."]},()=>{ let tries=2; renderGameHUD(8,"Adivina la imagen",`<span>Intentos: <span class="hud-value" id="hud-i">2</span></span>`,`<div style="font-size:5rem;filter:blur(8px);margin:1rem;">🎅</div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="small-btn" data-ok="1">Papá Noel</button><button class="small-btn" data-ok="0">Reno</button><button class="small-btn" data-ok="0">Muñeco</button></div>`); $$(".small-btn").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok==="1"){ Sound.success(); showVictory(8,"¡Correcto!","Es Papá Noel 🎅",3); } else { tries--; $("#hud-i").textContent=tries; Sound.error(); if(tries<=0) showRetry(8,"¡Se acabaron los intentos!","Era Papá Noel 🎅."); } })); }); }
+
+function startDay9(){ renderGameIntro(9,{title:"Atrapa a Woodstock 🐥",goal:"Atrapa a Woodstock 3 veces.",rules:["Aparece en una casilla al azar.","Tócalo antes de que cambie.","Consigue 3."]},()=>{ let hits=0,timer; renderGameHUD(9,"Atrapa a Woodstock",`<span>Atrapados: <span class="hud-value" id="hud-h">0/3</span></span>`,`<div id="whack" style="display:grid;grid-template-columns:repeat(3,64px);gap:8px"></div>`); const grid=$("#whack"); for(let i=0;i<9;i++){ const c=document.createElement("button"); c.className="slide-tile"; c.style.width="64px"; c.style.height="64px"; c.addEventListener("click",()=>{ if(c.textContent==="🐥"){ c.textContent=""; hits++; $("#hud-h").textContent=`${hits}/3`; Sound.success(); if(hits>=3){ clearInterval(timer); showVictory(9,"¡Lo atrapaste!","Woodstock te trae una sorpresa.",3); } } else Sound.error(); }); grid.appendChild(c); } timer=setInterval(()=>{ if(hits>=3) return; $$("#whack button").forEach(b=>b.textContent=""); grid.children[Math.floor(Math.random()*9)].textContent="🐥"; },800); }); }
+
+function startDay10(){ renderGameIntro(10,{title:"Ruleta de la suerte 🎡",goal:"Gira la ruleta y acepta el reto.",rules:["Pulsa girar.","La ruleta se detiene en un reto.","Cumple el reto para ganar."]},()=>{ renderGameHUD(10,"Ruleta de la suerte",`<span>Retos: <span class="hud-value" id="hud-r">1/1</span></span>`,`<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><div id="wheel" style="width:140px;height:140px;border-radius:50%;border:6px solid #e5b85c;background:conic-gradient(#d92b3a 0 90deg,#f7f4f0 90deg 180deg,#8f1d2c 180deg 270deg,#e5b85c 270deg 360deg);display:flex;align-items:center;justify-content:center;font-size:2rem;transition:transform 2s cubic-bezier(.2,.8,.2,1)">🎡</div><button class="game-btn-main" id="spin-btn">Girar 🎡</button><p id="spin-res" style="font-weight:700;min-height:1.4rem"></p></div>`); let deg=0; $("#spin-btn").addEventListener("click",()=>{ deg+=720+Math.floor(Math.random()*360); $("#wheel").style.transform=`rotate(${deg}deg)`; Sound.click(); setTimeout(()=>{ const retos=["Un abrazo enorme 🫂","Un beso 😘","Una cena  🍝","Ver una peli 🎬"]; $("#spin-res").textContent=retos[Math.floor(Math.random()*retos.length)]; Sound.success(); setTimeout(()=>showVictory(10,"¡Reto aceptado!","Cumple tu reto y recibe tu recompensa.",3),700); },2000); }); }); }
+
+function startDay11(){ renderGameIntro(11,{title:"Tres en raya ❌",goal:"Gana a Snoopy en tres en raya.",rules:["Eres ❌ y empiezas tú.","Snoopy es 🐶.","Consigue 3 en línea."]},()=>{ let board=Array(9).fill(""),playerTurn=true,over=false; renderGameHUD(11,"Tres en raya",`<span>Turno: <span class="hud-value" id="hud-turn">Tú</span></span><span class="hud-stars">❌ vs 🐶</span>`,`<div id="ttt" style="display:grid;grid-template-columns:repeat(3,70px);gap:6px"></div>`); const grid=$("#ttt"); function draw(){ grid.innerHTML=""; board.forEach((v,i)=>{ const b=document.createElement("button"); b.className="slide-tile"; b.style.width="70px"; b.style.height="70px"; b.style.fontSize="1.8rem"; b.textContent=v; b.addEventListener("click",()=>{ if(over||!playerTurn||board[i]) return; board[i]="❌"; Sound.click(); draw(); if(check()) return; playerTurn=false; $("#hud-turn").textContent="Snoopy"; setTimeout(ai,350); }); grid.appendChild(b); }); } function ai(){ const libres=board.map((v,i)=>v===""?i:-1).filter(i=>i>=0); if(!libres.length) return; board[libres[Math.floor(Math.random()*libres.length)]]="🐶"; draw(); if(check()) return; playerTurn=true; $("#hud-turn").textContent="Tú"; } function check(){ const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for(const [a,b,c] of L){ if(board[a]&&board[a]===board[b]&&board[a]===board[c]){ over=true; if(board[a]==="❌"){ Sound.success(); showVictory(11,"¡Ganaste!","Eres mi campeona favorita 💖",3); } else { showRetry(11,"Snoopy ganó","Inténtalo de nuevo 🐶"); } return true; } } if(!board.includes("")){ over=true; showRetry(11,"¡Empate!","Buen intento 💖"); return true; } return false; } draw(); }); }
+
+/* DÍA 12 CORREGIDO */
+function startDay12(){
+  renderGameIntro(12,{
+    title:"Ordena los números 🔢",
+    goal:"Ordena del 1 al 8.",
+    rules:["Toca dos fichas para intercambiarlas.","Ordena del 1 al 8.","Cada intercambio cuenta."]
+  },()=>{
+    let nums = [1,2,3,4,5,6,7,8,""].sort(()=>Math.random()-.5);
+    let sel = null, moves = 0;
+
+    renderGameHUD(12,"Ordena números",
+      `<span>Movimientos: <span class="hud-value" id="hud-mv">0</span></span>`,
+      `<div id="order" style="display:grid;grid-template-columns:repeat(3,68px);gap:8px;justify-content:center"></div>`
+    );
+    const grid = $("#order");
+
+    function draw(){
+      grid.innerHTML = "";
+      nums.forEach((n,i)=>{
+        const b = document.createElement("button");
+        b.className = "slide-tile" + (n === "" ? " empty" : "");
+        b.style.width = "68px";
+        b.style.height = "68px";
+        b.textContent = n;
+        if(sel === i) b.style.outline = "3px solid #e5b85c";
+
+        b.addEventListener("click", ()=>{
+          if(sel === null){
+            if(n === "") return;
+            sel = i;
+          } else {
+            [nums[sel], nums[i]] = [nums[i], nums[sel]];
+            sel = null;
+            moves++;
+            $("#hud-mv").textContent = moves;
+            Sound.click();
+            draw();
+            if(nums.slice(0,8).every((v,idx)=>v===idx+1)){
+              showVictory(12,"¡Ordenado!","Lo lograste en "+moves+" movimientos.",3);
+            }
+          }
+        });
+        grid.appendChild(b);
+      });
+    }
+    draw();
+  });
+}
+
+function startDay13(){ renderGameIntro(13,{title:"Ahorcado navideño 🎅",goal:"Adivina la palabra navideña.",rules:["Pulsa letras para adivinar.","Tienes 6 fallos.","La palabra tiene 7 letras."]},()=>{ const palabra="NAVIDAD"; let guessed=[],fails=0; renderGameHUD(13,"Ahorcado",`<span>Fallos: <span class="hud-value" id="hud-f">0/6</span></span>`,`<div id="hang-word" style="font-size:1.4rem;letter-spacing:6px;font-weight:700;margin-bottom:.6rem"></div><div id="hang-btns" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center"></div>`); function draw(){ $("#hang-word").textContent=palabra.split("").map(l=>guessed.includes(l)?l:"_").join(" "); const wrap=$("#hang-btns"); wrap.innerHTML=""; "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("").forEach(l=>{ const b=document.createElement("button"); b.className="small-btn"; b.style.padding=".35rem .5rem"; b.textContent=l; b.disabled=guessed.includes(l); b.addEventListener("click",()=>{ guessed.push(l); if(!palabra.includes(l)){ fails++; $("#hud-f").textContent=`${fails}/6`; Sound.error(); } else Sound.success(); draw(); if(palabra.split("").every(x=>guessed.includes(x))) showVictory(13,"¡Ganaste!","La Navidad eres tú 🎄",3); else if(fails>=6) showRetry(13,"Sin intentos","La palabra era NAVIDAD."); }); wrap.appendChild(b); }); } draw(); }); }
+
+function startDay14(){ renderGameIntro(14,{title:"Simón dice 🎨",goal:"Repite la secuencia de colores.",rules:["Observa las luces.","Repite el orden.","3 rondas para ganar."]},()=>{ const cols=["#d92b3a","#e5b85c","#2e6f4e","#4a7c9b"]; let seq=[],player=[],showing=false,round=1; renderGameHUD(14,"Simón dice",`<span>Ronda: <span class="hud-value" id="hud-r">1/3</span></span><span id="simon-msg">Observa...</span>`,`<div id="simon" style="display:grid;grid-template-columns:repeat(2,74px);gap:10px"></div>`); const grid=$("#simon"); cols.forEach(c=>{ const b=document.createElement("button"); b.className="slide-tile"; b.style.background=c; b.style.width="74px"; b.style.height="74px"; b.addEventListener("click",()=>{ if(showing) return; player.push(c); Sound.click(); if(player.length===seq.length){ if(player.every((v,i)=>v===seq[i])){ Sound.success(); if(round>=3) showVictory(14,"¡Secuencia perfecta!","Memoria de campeona.",3); else { round++; $("#hud-r").textContent=`${round}/3`; setTimeout(nextRound,500); } } else { Sound.error(); $("#simon-msg").textContent="Fallaste, reiniciando..."; setTimeout(()=>{ round=1; seq=[]; $("#hud-r").textContent="1/3"; nextRound(); },700); } } }); grid.appendChild(b); }); function nextRound(){ player=[]; seq.push(cols[Math.floor(Math.random()*4)]); showing=true; $("#simon-msg").textContent="Observa..."; let i=0; const iv=setInterval(()=>{ if(i>=seq.length){ clearInterval(iv); showing=false; $("#simon-msg").textContent="¡Tu turno!"; return; } const idx=cols.indexOf(seq[i]); const btns=grid.children; btns[idx].style.filter="brightness(1.6)"; setTimeout(()=>btns[idx].style.filter="",300); i++; },600); } setTimeout(nextRound,500); }); }
+
+function startDay15(){ renderGameIntro(15,{title:"Explota globos 🎈",goal:"Explota 6 globos esquivando bombas.",rules:["Toca globos para sumar.","Si tocas bomba pierdes uno.","Consigue 6."]},()=>{ let count=0; renderGameHUD(15,"Explota globos",`<span>Globos: <span class="hud-value" id="hud-g">0/6</span></span>`,`<div id="balloon-area" style="position:relative;width:100%;height:200px;overflow:hidden;background:rgba(255,255,255,.4);border-radius:12px"></div>`); const area=$("#balloon-area"); const spawn=setInterval(()=>{ if(count>=6){ clearInterval(spawn); return; } const b=document.createElement("button"); b.className="small-btn"; b.style.position="absolute"; b.style.left=(Math.random()*80+5)+"%"; b.style.top="-20px"; b.style.transition="top 2s linear"; b.textContent=Math.random()>.8?"💣":"🎈"; b.addEventListener("click",()=>{ if(b.textContent==="💣"){ count=Math.max(0,count-1); Sound.error(); } else { count++; Sound.success(); if(count>=6){ clearInterval(spawn); showVictory(15,"¡Globos explotados!","¡Lo lograste!",3); } } $("#hud-g").textContent=`${count}/6`; b.remove(); }); area.appendChild(b); setTimeout(()=>b.style.top="105%",20); setTimeout(()=>b.remove(),2200); },650); }); }
+
+function startDay16(){ renderGameIntro(16,{title:"Adivina la canción 🎵",goal:"Elige nuestra canción.",rules:["Piensa en nuestra melodía.","Elige la opción correcta.","Solo hay una oportunidad."]},()=>{ renderGameHUD(16,"Adivina la canción",`<span>🎵</span>`,`<div style="display:flex;flex-direction:column;gap:8px"><button class="small-btn" data-ok="1">Nuestra canción 💕</button><button class="small-btn" data-ok="0">Jingle Bells</button><button class="small-btn" data-ok="0">Feliz Navidad</button></div>`); $$(".small-btn").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok==="1"){ Sound.success(); showVictory(16,"¡Correcto!","Esta canción te la dedico 💖",3); } else showRetry(16,"¡Casi!","Era nuestra canción 🎶"); })); }); }
+
+function startDay17(){ renderGameIntro(17,{title:"Busca el tesoro 💎",goal:"Encuentra el tesoro escondido.",rules:["Lee la pista.","Elige el lugar correcto.","Solo un intento."]},()=>{ renderGameHUD(17,"Busca el tesoro",`<span>💎</span>`,`<p style="font-weight:700;margin-bottom:.6rem;">Pista: «Donde guardo los recuerdos más bonitos»</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="small-btn" data-ok="1">📸 Álbum de fotos</button><button class="small-btn" data-ok="0">🧦 Calcetín</button><button class="small-btn" data-ok="0">🍪 Galletas</button></div>`); $$(".small-btn").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok==="1"){ Sound.success(); showVictory(17,"¡Tesoro encontrado!","El regalo es todo mi amor 💎",3); } else showRetry(17,"¡Casi!","El tesoro está en los recuerdos."); })); }); }
+
+function startDay18(){ renderGameIntro(18,{title:"Desafío matemático 🧠",goal:"Resuelve 5 operaciones.",rules:["Escribe el resultado.","Cada acierto suma 100 pts.","Tienes 5 operaciones."]},()=>{ const ops=[[7,8],[6,4],[9,3],[5,5],[8,2]]; let idx=0,score=0; renderGameHUD(18,"Desafío matemático",`<span>Operación: <span class="hud-value" id="hud-o">1/5</span></span><span>Puntos: <span class="hud-value" id="hud-s">0</span></span>`,`<div id="math-area" style="display:flex;flex-direction:column;align-items:center;gap:8px"></div>`); function draw(){ const [a,b]=ops[idx]; $("#hud-o").textContent=`${idx+1}/5`; $("#math-area").innerHTML=`<p style="font-size:1.5rem;font-weight:700;">${a} + ${b} = ?</p><input id="math-in" type="number" class="trivia-opt" style="text-align:center;max-width:120px"><button class="game-btn-main" id="math-ok">Comprobar</button>`; $("#math-ok").addEventListener("click",()=>{ if(Number($("#math-in").value)===a+b){ score+=100; $("#hud-s").textContent=score; Sound.success(); } else Sound.error(); idx++; if(idx>=ops.length){ if(score>=300) showVictory(18,"¡Genio!","Puntuación: "+score+" pts",3); else showRetry(18,"Casi...",`Conseguiste ${score} pts. Necesitas 300.`); } else draw(); }); } draw(); }); }
+
+function startDay19(){ renderGameIntro(19,{title:"Memoria de objetos 🎁",goal:"Recuerda los 4 objetos mostrados.",rules:["Observa los objetos 3 segundos.","Selecciona los que estaban.","Luego comprueba."]},()=>{ const correctos=["🎁","⭐","🔔","❄️"]; renderGameHUD(19,"Memoria de objetos",`<span>Memoriza...</span>`,`<div id="obj-area" style="display:flex;gap:10px;font-size:2rem;justify-content:center">${correctos.join(" ")}</div>`); setTimeout(()=>{ let selected=[]; $("#obj-area").innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${["🎁","🍕","⭐","🚗","🔔","❄️"].map(e=>`<button class="small-btn" style="font-size:1.4rem" data-e="${e}">${e}</button>`).join("")}</div><button class="game-btn-main" id="obj-ok" style="margin-top:8px">Comprobar</button>`; $$("#obj-area .small-btn").forEach(b=>b.addEventListener("click",()=>{ const e=b.dataset.e; if(selected.includes(e)){ selected=selected.filter(x=>x!==e); b.style.outline="none"; } else { selected.push(e); b.style.outline="3px solid #e5b85c"; } })); $("#obj-ok").addEventListener("click",()=>{ if(correctos.every(c=>selected.includes(c)) && selected.length===4){ Sound.success(); showVictory(19,"¡Memoria increíble!","Recordaste todos los objetos.",3); } else showRetry(19,"Casi...","Faltan o sobran objetos."); }); }, 2500); }); }
+
+function startDay20(){ renderGameIntro(20,{title:"Atrapa regalos 🎁",goal:"Atrapa 6 regalos que caen.",rules:["Toca los regalos al caer.","Cada regalo suma 1.","Consigue 6."]},()=>{ let score=0; renderGameHUD(20,"Atrapa regalos",`<span>Regalos: <span class="hud-value" id="hud-g">0/6</span></span>`,`<div id="gift-area" style="position:relative;width:100%;height:200px;overflow:hidden;background:rgba(255,255,255,.4);border-radius:12px"></div>`); const area=$("#gift-area"); const spawn=setInterval(()=>{ if(score>=6){ clearInterval(spawn); return; } const g=document.createElement("button"); g.className="small-btn"; g.style.position="absolute"; g.style.left=(Math.random()*80+5)+"%"; g.style.top="-20px"; g.style.transition="top 2.3s linear"; g.textContent="🎁"; g.addEventListener("click",()=>{ score++; $("#hud-g").textContent=`${score}/6`; Sound.success(); g.remove(); if(score>=6){ clearInterval(spawn); showVictory(20,"¡Los atrapaste!","Snoopy te da tus regalos.",3); } }); area.appendChild(g); setTimeout(()=>g.style.top="105%",20); setTimeout(()=>g.remove(),2400); },650); }); }
+
+function startDay21(){ renderGameIntro(21,{title:"¿Cuánto me conoces? 💬",goal:"Responde 3 preguntas sobre mí.",rules:["Elige la respuesta correcta.","Cada acierto suma 100 pts.","Al final verás tu resultado."]},()=>{ const qs=[{q:"¿Cuál es mi comida favorita?",opts:["Pizza","Ensalada","Sopa"],a:0},{q:"¿Qué me gusta hacer contigo?",opts:["Dormir","Abrazarte","Discutir"],a:1},{q:"¿Cuánto te quiero?",opts:["Poco","Normal","Infinito"],a:2}]; let idx=0,score=0; renderGameHUD(21,"¿Cuánto me conoces?",`<span>Pregunta: <span class="hud-value" id="hud-q">1/3</span></span><span>Puntos: <span class="hud-value" id="hud-s">0</span></span>`,`<div id="quiz-area" style="width:100%"></div>`); function draw(){ const q=qs[idx]; $("#hud-q").textContent=`${idx+1}/3`; $("#quiz-area").innerHTML=`<p style="font-weight:700;margin-bottom:.6rem">${q.q}</p><div class="trivia-opts">${q.opts.map((o,i)=>`<button class="trivia-opt" data-i="${i}">${o}</button>`).join("")}</div>`; $$(".trivia-opt").forEach(b=>b.addEventListener("click",()=>{ const i=Number(b.dataset.i); if(i===q.a){ b.classList.add("correct"); score+=100; $("#hud-s").textContent=score; Sound.success(); } else { b.classList.add("wrong"); Sound.error(); } setTimeout(()=>{ idx++; if(idx>=qs.length){ if(score>=200) showVictory(21,"¡Cuestionario completado!","Puntuación: "+score+" pts",3); else showRetry(21,"Casi...",`Conseguiste ${score} pts. Necesitas 200.`); } else draw(); },550); })); } draw(); }); }
+
+function startDay22(){ renderGameIntro(22,{title:"Descifra el código 🔐",goal:"Adivina la palabra secreta.",rules:["Pista: empieza por B y es tu apodo.","Escríbela y pulsa abrir.","Solo un intento."]},()=>{ renderGameHUD(22,"Descifra el código",`<span>🔐</span>`,`<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><input id="code-in" class="trivia-opt" placeholder="Escribe la palabra..." style="text-align:center;max-width:220px"><button class="game-btn-main" id="code-ok">Abrir carta 🔓</button></div>`); $("#code-ok").addEventListener("click",()=>{ const v=norm($("#code-in").value); if(v==="beli"||v==="amor"){ Sound.success(); showVictory(22,"¡Código correcto!","Carta especial desbloqueada 💌",3); } else showRetry(22,"¡Casi!","La palabra era BELI 😉"); }); }); }
+
+function startDay23(){ renderGameIntro(23,{title:"Desafío final de reflejos ⭐",goal:"Acierta 3 veces seguidas la estrella.",rules:["La estrella aparece al azar.","Tócala rápido.","Consigue 3 aciertos."]},()=>{ let hits=0,timer; renderGameHUD(23,"Desafío final",`<span>Aciertos: <span class="hud-value" id="hud-h">0/3</span></span>`,`<div id="reflex" style="display:grid;grid-template-columns:repeat(3,64px);gap:8px"></div>`); const grid=$("#reflex"); for(let i=0;i<9;i++){ const b=document.createElement("button"); b.className="slide-tile"; b.style.width="64px"; b.style.height="64px"; b.addEventListener("click",()=>{ if(b.textContent==="⭐"){ b.textContent=""; hits++; $("#hud-h").textContent=`${hits}/3`; Sound.success(); if(hits>=3){ clearInterval(timer); showVictory(23,"¡Reflejos increíbles!","Desafío final superado.",3); } } else Sound.error(); }); grid.appendChild(b); } timer=setInterval(()=>{ if(hits>=3) return; $$("#reflex button").forEach(b=>b.textContent=""); grid.children[Math.floor(Math.random()*9)].textContent="⭐"; },700); }); }
+
+function startDay24(){ renderGameIntro(24,{title:"La caja misteriosa de Navidad 🎁",goal:"Supera los 3 retos finales.",rules:["Tres pruebas encadenadas.","Cada acierto abre una caja.","Al completarlas todas tendrás tu regalo final."]},()=>{ let step=0; renderGameHUD(24,"Caja misteriosa",`<span>Retos: <span class="hud-value" id="hud-r">0/3</span></span>`,`<div id="box-area" style="width:100%"></div>`); function draw(){ $("#hud-r").textContent=`${step}/3`; if(step===0){ $("#box-area").innerHTML=`<div style="text-align:center"><p style="font-weight:700;margin-bottom:.6rem">Caja 1: ¿Cuál es mi nombre?</p><input id="b-in" class="trivia-opt" style="text-align:center;max-width:200px" placeholder="Tu nombre..."><button class="game-btn-main" id="b-ok" style="margin-top:8px">Abrir</button></div>`; $("#b-ok").addEventListener("click",()=>{ if(norm($("#b-in").value)==="beli"){ step++; Sound.success(); draw(); } else Sound.error(); }); } else if(step===1){ $("#box-area").innerHTML=`<div style="text-align:center"><p style="font-weight:700;margin-bottom:.6rem">Caja 2: ¿Cuánto te quiero?</p><button class="small-btn" data-ok="1">Infinito 💖</button><button class="small-btn" data-ok="0">Mucho</button></div>`; $$("#box-area .small-btn").forEach(b=>b.addEventListener("click",()=>{ if(b.dataset.ok==="1"){ step++; Sound.success(); draw(); } else Sound.error(); })); } else if(step===2){ $("#box-area").innerHTML=`<div style="text-align:center"><p style="font-weight:700;margin-bottom:.6rem">Caja 3: Toca el regalo final</p><button class="game-btn-main" id="final-box">🎁</button></div>`; $("#final-box").addEventListener("click",()=>{ step++; Sound.victory(); showVictory(24,"¡Feliz Navidad, Beli!","Completaste los 24 días. Disfruta de tu regalo final.",3); }); } } draw(); }); }
+
+const GAME_FUNCS={1:startDay1,2:startDay2,3:startDay3,4:startDay4,5:startDay5,6:startDay6,7:startDay7,8:startDay8,9:startDay9,10:startDay10,11:startDay11,12:startDay12,13:startDay13,14:startDay14,15:startDay15,16:startDay16,17:startDay17,18:startDay18,19:startDay19,20:startDay20,21:startDay21,22:startDay22,23:startDay23,24:startDay24};
+
+function openDay(day){ if(GAME_FUNCS[day]) GAME_FUNCS[day](); else openReward(day); }
+
+function openReward(day){
+  const r=CONFIG.rewards[day]; let inner="";
+  if(r.type==="letter") inner=`<div class="letter-card"><h4>${r.title}</h4><p>${r.text}</p><p class="signature-line">— ${CONFIG.sender}</p></div>`;
+  else if(r.type==="coupon") inner=`<div class="coupon-card"><div class="coupon-emoji">${r.emoji}</div><h4>${r.title}</h4><p>${r.desc}</p><span class="coupon-code">${r.code}</span></div>`;
+  else if(r.type==="gift") inner=`<div class="letter-card"><h4>${r.title}</h4><p>${r.letter}</p><p class="signature-line">— ${CONFIG.sender}</p></div>`+(r.coupons||[]).map(c=>`<div class="coupon-card"><div class="coupon-emoji">${c.emoji}</div><h4>${c.title}</h4><p>${c.desc}</p><span class="coupon-code">${c.code}</span></div>`).join("");
+  openModal(`<span class="modal-date">Día ${String(day).padStart(2,"0")} • SORPRESA</span><h3>Tu sorpresa</h3><div class="reward-stage"><div class="gift-scene" id="reward-gift" role="button" tabindex="0" aria-label="Abrir regalo"><span class="gift-glow"></span><span class="gift-shadow"></span><div class="gift-box-3d"></div><div class="gift-lid-3d"></div><div class="gift-bow-3d"></div><div class="gift-knot"></div></div><p class="reward-hint">Toca el regalo para abrirlo 🎁</p></div><div id="reward-content" style="display:none">${inner}<div class="reward-actions"><button class="btn-primary" type="button" id="btn-save-day">Guardar día como completado ✓</button></div></div>`);
+  const box=$("#reward-gift");
+  const openBox=()=>{ if(box.classList.contains("opening")) return; box.classList.add("opening"); Sound.success(); setTimeout(()=>{ Sound.victory(); launchConfetti(2200); $("#reward-content").style.display="block"; },650); };
+  box.addEventListener("click",openBox);
+  box.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openBox(); }});
+  $("#btn-save-day").addEventListener("click",()=>{ markOpened(day); Sound.success(); closeModal(); toast(`Día ${day} completado ✨`); if(Store.openedCount()>=24) setTimeout(()=>toast("¡Completaste los 24 días! 🎄"),600); });
+}
+
+$("#main-door").addEventListener("click",()=>{ const door=$("#main-door"); if(door.classList.contains("open")) return; Sound.click(); playMusicNow(); door.classList.add("open"); setTimeout(()=>{ $("#door-screen").classList.remove("active"); $("#calendar-screen").classList.add("active"); },900); });
+$("#back-to-door").addEventListener("click",()=>{ $("#calendar-screen").classList.remove("active"); $("#door-screen").classList.add("active"); $("#main-door").classList.remove("open"); });
+$("#reset-progress").addEventListener("click",()=>{ if(!confirm("¿Reiniciar todo el progreso?")) return; Store.reset(); $$(".door").forEach(d=>d.classList.remove("opened")); updateMosaic(); toast("Progreso reiniciado"); });
+
+buildCalendar();
+updateMosaic();
+</script>
+</body>
+</html>
