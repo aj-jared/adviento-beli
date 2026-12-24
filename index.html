@@ -294,138 +294,64 @@ const CONFIG = {
 };
 
 /* ===== MÚSICA DE FONDO ===== */
+/* ===== MÚSICA DE FONDO (VERSIÓN MÓVIL ROBUSTA) ===== */
 const bgAudio = new Audio(CONFIG.audio.ambiente);
 bgAudio.loop = true;
-bgAudio.volume = 0.35;
+bgAudio.volume = 0.4;
+bgAudio.preload = "auto";
+
 let musicWanted = localStorage.getItem("adviento-music") !== "off";
 const musicBtn = document.getElementById("music-toggle");
-function updateMusicBtn(){ musicBtn.textContent = (musicWanted && !bgAudio.paused) ? "🔊" : "🔇"; }
-function tryPlayMusic(){
-  if(!musicWanted) return;
-  bgAudio.play().then(()=>{ updateMusicBtn(); }).catch(()=>{});
+
+function updateMusicBtn(){
+  // Si quiere música y está sonando -> 🔊, si no -> 🔇
+  musicBtn.textContent = (musicWanted && !bgAudio.paused) ? "🔊" : "🔇";
 }
-function toggleMusic(){
-  musicWanted = !musicWanted;
-  localStorage.setItem("adviento-music", musicWanted ? "on" : "off");
-  if(musicWanted) bgAudio.play().catch(()=>{}); else bgAudio.pause();
+
+function playMusicNow(){
+  musicWanted = true;
+  localStorage.setItem("adviento-music", "on");
+  bgAudio.play().then(()=>{
+    updateMusicBtn();
+  }).catch((err)=>{
+    // Si el móvil bloquea hasta interacción, avisamos
+    console.warn("Reproducción bloqueada:", err);
+    updateMusicBtn();
+  });
+}
+
+function pauseMusicNow(){
+  musicWanted = false;
+  localStorage.setItem("adviento-music", "off");
+  bgAudio.pause();
   updateMusicBtn();
 }
-musicBtn.addEventListener("click", toggleMusic);
-updateMusicBtn();
 
-const Store = {
-  load(){ try{ return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || { opened: [] }; }catch{ return { opened: [] }; } },
-  save(s){ try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(s)); }catch{} },
-  markOpened(d){ const s=this.load(); if(!s.opened.includes(d)){ s.opened.push(d); this.save(s);} },
-  isOpened(d){ return this.load().opened.includes(d); },
-  reset(){ try{ localStorage.removeItem(CONFIG.storageKey); }catch{} },
-  openedCount(){ return this.load().opened.length; }
-};
-
-let audioCtx = null;
-function tone(f, dur=.15, type='sine', vol=.12, delay=0){
-  try{
-    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
-    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
-    o.type=type; o.frequency.setValueAtTime(f, audioCtx.currentTime+delay);
-    g.gain.setValueAtTime(0, audioCtx.currentTime+delay);
-    g.gain.linearRampToValueAtTime(vol, audioCtx.currentTime+delay+.01);
-    g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime+delay+dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(audioCtx.currentTime+delay); o.stop(audioCtx.currentTime+delay+dur+.02);
-  }catch{}
-}
-const Sound = {
-  click(){ tone(520,.08,'sine',.08); },
-  success(){ tone(523.25,.12,'sine',.12,0); tone(659.25,.12,'sine',.12,.1); tone(783.99,.2,'sine',.12,.2); },
-  error(){ tone(196,.18,'sawtooth',.1,0); tone(146.83,.22,'sawtooth',.1,.12); },
-  victory(){ [523.25,659.25,783.99,1046.5].forEach((n,i)=>tone(n,.25,'triangle',.12,i*.12)); }
-};
-
-const $ = (s,c=document)=>c.querySelector(s);
-const $$ = (s,c=document)=>[...c.querySelectorAll(s)];
-const norm = s => (s||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-
-function toast(msg){ const c=$("#toast-container"); const el=document.createElement("div"); el.className="toast"; el.textContent=msg; c.appendChild(el); setTimeout(()=>el.remove(),2900); }
-
-function launchConfetti(duration=2000){
-  const canvas=$("#confetti-canvas"),ctx=canvas.getContext("2d"),dpr=window.devicePixelRatio||1;
-  canvas.width=innerWidth*dpr; canvas.height=innerHeight*dpr; canvas.style.width=innerWidth+"px"; canvas.style.height=innerHeight+"px"; canvas.style.display="block"; ctx.scale(dpr,dpr);
-  const colors=["#f0c467","#e0313f","#ffe6a6","#8f1d2c","#fff","#2e6f4e"];
-  const pieces=Array.from({length:120},()=>({x:Math.random()*innerWidth,y:Math.random()*-innerHeight*.3,w:Math.random()*8+4,h:Math.random()*4+3,vx:Math.random()*2-1,vy:Math.random()*3+2,rot:Math.random()*Math.PI*2,vrot:Math.random()*.2-.1,color:colors[Math.floor(Math.random()*colors.length)]}));
-  const start=performance.now();
-  function frame(now){ const el=now-start; ctx.clearRect(0,0,innerWidth,innerHeight); pieces.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.rot+=p.vrot; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle=p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); }); if(el<duration) requestAnimationFrame(frame); else { ctx.clearRect(0,0,innerWidth,innerHeight); canvas.style.display="none"; } }
-  requestAnimationFrame(frame);
-}
-
-(function initLightsSnow(){
-  const row=$("#lights-row"), cols=["#ff4d4d","#ffd93d","#4dd2ff","#6bff6b","#ff9f43","#e056fd"];
-  for(let i=0;i<24;i++){ const b=document.createElement("div"); b.className="light-bulb"; const c=cols[i%cols.length]; b.style.background=c; b.style.color=c; b.style.animationDelay=(i*.15)+"s"; row.appendChild(b); }
-  const cont=$("#snow-container"), flakes=["❄","•","❅","✧"];
-  for(let i=0;i<35;i++){ const s=document.createElement("div"); s.className="snowflake"; s.textContent=flakes[i%flakes.length]; s.style.left=(Math.random()*100)+"vw"; s.style.fontSize=(Math.random()*10+8)+"px"; s.style.animationDuration=(Math.random()*6+5)+"s"; s.style.animationDelay=(Math.random()*5)+"s"; cont.appendChild(s); }
-})();
-
-const VISUALES = [
-  {emoji:"🐶",bg:"rgba(201,42,62,.75)"},{emoji:"🃏",bg:"rgba(46,111,78,.75)"},{emoji:"🎄",bg:"rgba(30,107,52,.75)"},{emoji:"🔍",bg:"rgba(74,124,155,.75)"},
-  {emoji:"❤️",bg:"rgba(143,29,44,.75)"},{emoji:"❄️",bg:"rgba(92,138,166,.75)"},{emoji:"🔠",bg:"rgba(111,78,55,.75)"},{emoji:"👀",bg:"rgba(158,28,44,.75)"},
-  {emoji:"🐥",bg:"rgba(199,154,46,.75)"},{emoji:"🎡",bg:"rgba(184,134,11,.75)"},{emoji:"❌",bg:"rgba(59,77,122,.75)"},{emoji:"🔢",bg:"rgba(47,93,80,.75)"},
-  {emoji:"🎅",bg:"rgba(217,43,58,.75)"},{emoji:"🎨",bg:"rgba(201,42,110,.75)"},{emoji:"🎈",bg:"rgba(74,124,155,.75)"},{emoji:"🎵",bg:"rgba(92,51,23,.75)"},
-  {emoji:"💎",bg:"rgba(43,92,122,.75)"},{emoji:"🧠",bg:"rgba(110,71,32,.75)"},{emoji:"🎁",bg:"rgba(158,107,74,.75)"},{emoji:"🎅",bg:"rgba(163,24,34,.75)"},
-  {emoji:"💬",bg:"rgba(122,143,166,.75)"},{emoji:"🔐",bg:"rgba(61,43,31,.75)"},{emoji:"⭐",bg:"rgba(184,134,11,.75)"},{emoji:"🎄",bg:"rgba(143,29,44,.75)"}
-];
-const POSICIONES=["pos-tl","pos-br","pos-tr","pos-bl","pos-tc","pos-bc","pos-ml","pos-mr","pos-tl","pos-br","pos-tr","pos-bl","pos-tc","pos-bc","pos-ml","pos-mr","pos-tl","pos-br","pos-tr","pos-bl","pos-tc","pos-bc","pos-ml","pos-br"];
-
-function buildCalendar(){
-  const grid=$("#calendar-grid"); grid.innerHTML="";
-  for(let i=1;i<=24;i++){
-    const door=document.createElement("button"); door.type="button";
-    const borde=i===24?"border-gold":["border-red","border-burgundy","border-cream","border-gold"][(i-1)%4];
-    door.className=`door door-${i} ${borde} ${POSICIONES[i-1]}`;
-    const v=VISUALES[i-1];
-    door.innerHTML=`<span class="door-bg" style="background:${v.bg}"><span>${v.emoji}</span></span><span class="door-number">${String(i).padStart(2,"0")}</span>`;
-    if(Store.isOpened(i)) door.classList.add("opened");
-    door.addEventListener("click",()=>{ Sound.click(); openDay(i); });
-    grid.appendChild(door);
+musicBtn.addEventListener("click", (e)=>{
+  e.stopPropagation();
+  if(bgAudio.paused){
+    playMusicNow();
+  }else{
+    pauseMusicNow();
   }
-  updateMosaic();
-}
+});
 
-function markOpened(day){ Store.markOpened(day); const d=$(`.door-${day}`); if(d) d.classList.add("opened"); updateMosaic(); }
+// Forzar reproducción al primer toque en cualquier parte de la pantalla (política móvil)
+document.addEventListener("pointerdown", function firstTouch(){
+  if(musicWanted && bgAudio.paused){
+    bgAudio.play().then(updateMusicBtn).catch(()=>{});
+  }
+}, { once: true });
 
-function updateMosaic(){
-  const reveal=$("#mosaic-reveal");
-  reveal.style.backgroundImage=`url("${CONFIG.images.mosaic}")`;
-  reveal.style.opacity="0.92";
-  if(Store.openedCount()>=24) reveal.classList.add("complete"); else reveal.classList.remove("complete");
-}
+// Actualizar icono cuando el audio empiece/pause por sí solo
+bgAudio.addEventListener("play", updateMusicBtn);
+bgAudio.addEventListener("pause", updateMusicBtn);
+bgAudio.addEventListener("error", ()=>{
+  console.warn("No se pudo cargar la música:", CONFIG.audio.ambiente);
+  musicBtn.textContent = "🔇";
+});
 
-function openModal(html){ const modal=$("#modal"); $("#dynamic-body").innerHTML=html; modal.hidden=false; modal.classList.add("active"); document.body.classList.add("modal-open"); }
-function closeModal(){ const modal=$("#modal"); modal.classList.remove("active"); modal.hidden=true; document.body.classList.remove("modal-open"); $("#dynamic-body").innerHTML=""; }
-$("#close-modal").addEventListener("click", closeModal);
-$("#modal").addEventListener("click", e=>{ if(e.target===$("#modal")) closeModal(); });
-
-function renderGameIntro(day, data, startFn){
-  openModal(`<span class="modal-date">Día ${String(day).padStart(2,"0")} • MINIJUEGO</span><div class="game-wrap"><div class="game-title-banner">${data.title}</div><div class="game-stage-panel"><p style="font-weight:700;margin-bottom:.4rem;">${data.goal}</p><ul class="intro-list">${data.rules.map(r=>`<li>${r}</li>`).join("")}</ul><button class="game-btn-main" id="start-game-btn" type="button">¡Jugar!</button></div></div>`);
-  $("#start-game-btn").addEventListener("click",()=>{ Sound.click(); startFn(); });
-}
-
-function renderGameHUD(day, title, hudHTML, stageHTML){
-  openModal(`<div class="game-wrap"><div class="game-top"><span class="game-pill">Día ${String(day).padStart(2,"0")}</span><button class="game-pill" id="quit-game-btn" type="button">Salir</button></div><div class="game-title-banner">${title}</div><div class="game-stage-panel" id="game-stage">${stageHTML}</div><div class="game-hud-bar">${hudHTML}</div></div>`);
-  $("#quit-game-btn").addEventListener("click",()=>closeModal());
-}
-
-function showVictory(day, title, msg, stars=3){
-  Sound.victory(); launchConfetti(1800);
-  openModal(`<span class="modal-date">Día ${String(day).padStart(2,"0")} • ¡VICTORIA!</span><h3>${title}</h3><div class="victory-stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><p class="modal-text">${msg}</p><button class="btn-primary" id="go-reward-btn" type="button">Recibir mi sorpresa 🎁</button>`);
-  $("#go-reward-btn").addEventListener("click",()=>openReward(day));
-}
-
-function showRetry(day, title, msg){
-  Sound.error();
-  openModal(`<span class="modal-date">Día ${String(day).padStart(2,"0")} • INTÉNTALO DE NUEVO</span><h3>${title}</h3><p class="modal-text">${msg}</p><button class="btn-primary" id="retry-day-btn" type="button">Reintentar 🔄</button>`);
-  $("#retry-day-btn").addEventListener("click",()=>{ closeModal(); GAME_FUNCS[day](); });
-}
+updateMusicBtn();
 
 /* JUEGOS */
 function startDay1(){ renderGameIntro(1,{title:"Memoria de bloques de hielo 🧊",goal:"Encuentra las 4 parejas escondidas bajo el hielo.",rules:["Toca dos bloques para descubrirlos.","Si coinciden, se quedan destapados.","Completa las 4 parejas para ganar."]},()=>{ const icons=["🎁","🎁","⭐","⭐","🔔","🔔","❄️","❄️"].sort(()=>Math.random()-.5); let first=null,lock=false,matches=0,turns=0; renderGameHUD(1,"Memoria de hielo",`<span>Matches: <span class="hud-value" id="hud-m">0/4</span></span><span class="hud-stars" id="hud-stars">☆☆☆☆</span><span>Turns: <span class="hud-value" id="hud-t">0</span></span>`,`<div class="ice-grid" id="ice-grid"></div>`); const grid=$("#ice-grid"); icons.forEach(ic=>{ const c=document.createElement("div"); c.className="ice-card"; c.innerHTML=`<span class="face">${ic}</span>`; c.addEventListener("click",()=>{ if(lock||c.classList.contains("flipped")||c.classList.contains("matched")) return; c.classList.add("flipped"); Sound.click(); if(!first){first=c;return;} turns++; $("#hud-t").textContent=turns; if(first.textContent===c.textContent){ first.classList.add("matched"); c.classList.add("matched"); matches++; $("#hud-m").textContent=`${matches}/4`; $("#hud-stars").textContent="★".repeat(matches)+"☆".repeat(4-matches); Sound.success(); first=null; if(matches===4) setTimeout(()=>showVictory(1,"¡Memoria increíble!","Encontraste las 4 parejas.",3),400); } else { lock=true; Sound.error(); first.classList.add("shake"); c.classList.add("shake"); setTimeout(()=>{ first.classList.remove("flipped","shake"); c.classList.remove("flipped","shake"); first=null; lock=false; },650); } }); grid.appendChild(c); }); }); }
