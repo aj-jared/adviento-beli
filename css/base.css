@@ -1,0 +1,93 @@
+:root {
+    --bg-door: #0f2a22;
+    --bg-door-2: #173b30;
+    --door-red: #a31822;
+    --door-red-dark: #7a0f17;
+    --door-frame: #d8c7a8;
+    --door-frame-dark: #b7a17c;
+    --gold: #e5b85c;
+    --gold-light: #f3d990;
+    --dark-bg: #170709;
+    --red-bright: #e0313f;
+    --red-dark: #8f1d2c;
+    --off-white: #f7f4f0;
+    --font-serif: 'Playfair Display', 'Cormorant Garamond', serif;
+    --font-sans: 'Montserrat', sans-serif;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --shadow-sm: 0 4px 10px rgba(0,0,0,0.3);
+    --shadow-md: 0 10px 24px rgba(0,0,0,0.45);
+    --shadow-lg: 0 25px 50px rgba(0,0,0,0.6);
+    --focus-ring: 0 0 0 3px var(--gold), 0 0 0 6px rgba(229,184,92,0.35);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    background: var(--dark-bg);
+    color: var(--off-white);
+    -webkit-font-smoothing: antialiased;
+}
+
+body.modal-open { overflow: hidden; }
+
+.screen { display: none; min-height: 100vh; animation: fadeIn 0.6s ease; }
+.screen.active { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+button { font-family: inherit; }
+
+button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}
+
+/* Toasts */
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+}
+.toast {
+    background: rgba(23, 7, 9, 0.95);
+    color: var(--off-white);
+    border: 1px solid var(--gold);
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.5s forwards;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(20px); } }
+
+/* Confeti */
+.confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1500;
+    display: none;
+}
+
+/* Accesibilidad: reducir movimiento */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+}
